@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lê Quang Vinh | Personal Portfolio & Gaming Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Orbitron cho phong cách Gaming -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js cho hiệu ứng âm thanh tương tác game -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        gaming: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            dark: '#090d16',
+                            card: '#111827',
+                            neonCyan: '#00f2fe',
+                            neonPurple: '#a855f7',
+                            neonPink: '#ec4899'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar & Neon Glow utilities */
+        body {
+            background-color: #070b14;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(168, 85, 247, 0.16) 0%, transparent 40%),
+                radial-gradient(circle at 85% 75%, rgba(0, 242, 254, 0.16) 0%, transparent 40%),
+                linear-gradient(to bottom, #070b14, #0f172a);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        .neon-border-cyan {
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.25), inset 0 0 10px rgba(0, 242, 254, 0.1);
+            border-color: rgba(0, 242, 254, 0.45);
+        }
+
+        .neon-text-gradient {
+            background: linear-gradient(90deg, #00f2fe, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Thanh sóng nhạc động */
+        .eq-bar {
+            width: 4px;
+            background: #00f2fe;
+            border-radius: 9999px;
+            transition: height 0.2s ease;
+        }
+        .playing .eq-bar:nth-child(1) { animation: eq 0.6s ease-in-out infinite alternate; }
+        .playing .eq-bar:nth-child(2) { animation: eq 0.8s ease-in-out infinite alternate 0.2s; }
+        .playing .eq-bar:nth-child(3) { animation: eq 0.5s ease-in-out infinite alternate 0.4s; }
+        .playing .eq-bar:nth-child(4) { animation: eq 0.7s ease-in-out infinite alternate 0.1s; }
+
+        @keyframes eq {
+            0% { height: 6px; }
+            100% { height: 22px; }
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-400 selection:text-slate-900">
+
+    <!-- Thông báo Toast (Thay thế cho alert) -->
+    <div id="toast-box" class="fixed top-5 right-5 z-50 transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="glass-panel border-cyan-400/50 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3">
+            <i class="fa-solid fa-circle-info text-cyan-400 text-lg"></i>
+            <span id="toast-message" class="text-sm font-medium">Thông báo</span>
+        </div>
+    </div>
+
+    <!-- Container Chính -->
+    <main class="max-w-4xl mx-auto px-4 py-8 sm:py-12 space-y-8">
+
+        <!-- 1. HERO & THÔNG TIN CÁ NHÂN -->
+        <section class="glass-panel rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+            <!-- Trang trí góc neon -->
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="flex flex-col md:flex-row items-center gap-6 sm:gap-8 relative z-10">
+                <!-- Avatar Gaming -->
+                <div class="relative group animate-float">
+                    <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full p-1 bg-gradient-to-tr from-cyan-400 via-purple-500 to-pink-500 shadow-lg shadow-cyan-500/25">
+                        <div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center overflow-hidden relative">
+                            <!-- SVG Gaming Avatar / Chữ cái đại diện -->
+                            <svg viewBox="0 0 120 120" class="w-full h-full">
+                                <defs>
+                                    <linearGradient id="avatarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#0f172a"/>
+                                        <stop offset="100%" stop-color="#1e1b4b"/>
+                                    </linearGradient>
+                                </defs>
+                                <rect width="120" height="120" fill="url(#avatarGrad)"/>
+                                <circle cx="60" cy="60" r="46" fill="none" stroke="#00f2fe" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.6"/>
+                                <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Orbitron, sans-serif" font-weight="800" font-size="38">LQV</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <!-- Huy hiệu trạng thái Online -->
+                    <span class="absolute bottom-2 right-2 flex items-center gap-1.5 bg-slate-900/90 border border-emerald-400/50 text-emerald-400 text-xs font-semibold px-2.5 py-0.5 rounded-full shadow">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        Online
+                    </span>
+                </div>
+
+                <!-- Nội dung giới thiệu -->
+                <div class="text-center md:text-left flex-1 space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-gaming tracking-wider uppercase">
+                        <i class="fa-solid fa-gamepad"></i> Gamer & Tech Enthusiast
+                    </div>
+                    
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-gaming font-extrabold tracking-tight">
+                        Lê Quang <span class="neon-text-gradient">Vinh</span>
+                    </h1>
+
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+                        Xin chào! Mình là <strong class="text-white">Lê Quang Vinh</strong> — một người trẻ năng động, thân thiện và có niềm đam mê bất tận với thế giới công nghệ cùng những trận game kịch tính. Với mình, chơi game không chỉ là giải trí sau giờ học/làm việc mà còn là nơi rèn luyện tư duy chiến thuật, phản xạ nhanh và kết nối với những người bạn tuyệt vời!
+                    </p>
+
+                    <!-- Quick Badges & Nút Copy Discord/ID -->
+                    <div class="pt-2 flex flex-wrap justify-center md:justify-start gap-3">
+                        <span class="inline-flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm text-slate-200">
+                            <i class="fa-solid fa-cake-candles text-pink-400"></i> Sinh nhật: <strong class="text-white">07/07</strong>
+                        </span>
+                        <button onclick="copyGameTag()" class="inline-flex items-center gap-2 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm text-cyan-300 transition cursor-pointer active:scale-95">
+                            <i class="fa-solid fa-headset"></i> ID: <strong>VinhPro#0707</strong> <i class="fa-regular fa-copy ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. TRÌNH PHÁT NHẠC NỀN (GAMING & CHILL MUSIC PLAYER) -->
+        <section class="glass-panel neon-border-cyan rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4 w-full sm:w-auto">
+                <!-- Icon đĩa nhạc & sóng âm -->
+                <div id="music-visualizer" class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500/20 to-purple-600/20 border border-cyan-400/30 flex items-end justify-center gap-1 pb-3 shrink-0">
+                    <div class="eq-bar h-2"></div>
+                    <div class="eq-bar h-3"></div>
+                    <div class="eq-bar h-2"></div>
+                    <div class="eq-bar h-3"></div>
+                </div>
+
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-gaming uppercase tracking-wider text-cyan-400">Background BGM</span>
+                        <span id="music-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Tạm dừng</span>
+                    </div>
+                    <h2 class="text-sm sm:text-base font-bold text-white truncate">Cyber Chill & Gaming Vibes</h2>
+                    <p id="music-status-text" class="text-xs text-slate-400">Nhấn nút bên cạnh để bật nhạc nền thư giãn</p>
+                </div>
+            </div>
+
+            <!-- Điều khiển phát nhạc -->
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+                <!-- Thanh chỉnh âm lượng gọn -->
+                <div class="hidden md:flex items-center gap-2 bg-slate-900/60 px-3 py-2 rounded-xl border border-slate-700/70">
+                    <i class="fa-solid fa-volume-low text-slate-400 text-xs"></i>
+                    <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.5" onchange="changeVolume(this.value)" class="w-20 accent-cyan-400 cursor-pointer">
+                </div>
+
+                <button id="music-toggle-btn" onclick="toggleMusic()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-bold text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-cyan-500/25 transition transform active:scale-95 cursor-pointer">
+                    <i id="music-icon" class="fa-solid fa-play"></i>
+                    <span id="music-btn-label">Bật Nhạc</span>
+                </button>
+            </div>
+
+            <!-- Thẻ Audio HTML5 -->
+            <audio id="bg-audio" loop preload="auto">
+                <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+            </audio>
+        </section>
+
+        <!-- 3. SỞ THÍCH & ĐAM MÊ GAMING -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-xl sm:text-2xl font-gaming font-bold flex items-center gap-2.5">
+                    <i class="fa-solid fa-fire text-cyan-400"></i>
+                    <span>Sở Thích & Đam Mê</span>
+                </h2>
+                <span class="text-xs text-slate-400 hidden sm:inline">Nhấn vào từng thẻ để xem chi tiết</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Card 1: Chơi Game (Trọng tâm) -->
+                <div class="glass-panel rounded-2xl p-5 border-t-2 border-t-cyan-400 hover:-translate-y-1 transition duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Chơi Game (Sở thích số 1)</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                            Cực kỳ đam mê các tựa game <strong>Mobile MOBA, Sinh tồn (FPS)</strong> và game chiến thuật. Luôn sẵn sàng "gánh team" và leo rank cùng hội bạn thân mỗi tối!
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800">
+                        <span class="text-xs bg-cyan-500/10 text-cyan-300 px-2.5 py-1 rounded-lg">Leo Rank</span>
+                        <span class="text-xs bg-cyan-500/10 text-cyan-300 px-2.5 py-1 rounded-lg">MOBA / FPS</span>
+                        <span class="text-xs bg-cyan-500/10 text-cyan-300 px-2.5 py-1 rounded-lg">Chiến thuật</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Nghe Nhạc Chill -->
+                <div class="glass-panel rounded-2xl p-5 border-t-2 border-t-purple-500 hover:-translate-y-1 transition duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-headphones-simple"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Âm Nhạc & Giải Trí</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                            Thích nghe nhạc EDM, Lo-fi chill và các bản remix sôi động để tăng sự tập trung khi combat hoặc thư giãn đầu óc sau những giờ căng thẳng.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800">
+                        <span class="text-xs bg-purple-500/10 text-purple-300 px-2.5 py-1 rounded-lg">Lo-fi Chill</span>
+                        <span class="text-xs bg-purple-500/10 text-purple-300 px-2.5 py-1 rounded-lg">EDM Gaming</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Khám Phá Công Nghệ -->
+                <div class="glass-panel rounded-2xl p-5 border-t-2 border-t-pink-500 hover:-translate-y-1 transition duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-pink-500/15 text-pink-400 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Công Nghệ & Kết Nối</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                            Thích tìm hiểu về thiết bị gaming gear, tối ưu hiệu năng máy, thiết kế web cá nhân độc đáo và giao lưu kết bạn bốn phương.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800">
+                        <span class="text-xs bg-pink-500/10 text-pink-300 px-2.5 py-1 rounded-lg">Gaming Gear</span>
+                        <span class="text-xs bg-pink-500/10 text-pink-300 px-2.5 py-1 rounded-lg">Giao lưu</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. MINI GAME TRẮC NGHIỆM: BẠN HIỂU LÊ QUANG VINH ĐẾN ĐÂU? -->
+        <section class="glass-panel rounded-3xl p-6 sm:p-8 border border-purple-500/30 relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-slate-800">
+                <div>
+                    <span class="text-xs font-gaming uppercase tracking-widest text-purple-400">Interactive Challenge</span>
+                    <h2 class="text-xl sm:text-2xl font-gaming font-bold text-white mt-0.5">
+                        🎯 Bạn Hiểu Lê Quang Vinh Đến Đâu?
+                    </h2>
+                </div>
+                <div class="inline-flex items-center gap-2 bg-slate-900/90 border border-slate-700 px-3.5 py-1.5 rounded-xl self-start sm:self-auto">
+                    <span class="text-xs text-slate-400">Tiến độ:</span>
+                    <span id="quiz-progress" class="text-sm font-gaming font-bold text-cyan-400">1 / 3</span>
+                </div>
+            </div>
+
+            <!-- Khu vực hiển thị câu hỏi -->
+            <div id="quiz-body" class="space-y-5">
+                <h3 id="question-text" class="text-lg sm:text-xl font-semibold text-white leading-snug">
+                    Đang tải câu hỏi...
+                </h3>
+
+                <!-- Danh sách đáp án -->
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Các nút đáp án được render bằng JS -->
+                </div>
+
+                <!-- Phản hồi kết quả từng câu -->
+                <div id="feedback-box" class="hidden rounded-xl p-3.5 text-sm font-medium flex items-center gap-3 transition-all">
+                    <i id="feedback-icon" class="text-lg"></i>
+                    <span id="feedback-text"></span>
+                </div>
+            </div>
+
+            <!-- Màn hình tổng kết điểm -->
+            <div id="quiz-result" class="hidden text-center py-6 space-y-5">
+                <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-cyan-400 to-purple-500 flex items-center justify-center text-3xl text-slate-950 shadow-lg shadow-purple-500/30">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div class="space-y-2">
+                    <h3 class="text-2xl font-gaming font-bold text-white">Hoàn Thành Thử Thách!</h3>
+                    <p id="result-score-text" class="text-lg text-cyan-300 font-semibold"></p>
+                    <p id="result-comment" class="text-sm text-slate-300 max-w-md mx-auto"></p>
+                </div>
+                <button onclick="resetQuiz()" class="inline-flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-purple-500/25 transition transform active:scale-95 cursor-pointer">
+                    <i class="fa-solid fa-rotate-right"></i> Chơi Lại Từ Đầu
+                </button>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center text-xs sm:text-sm text-slate-400 pb-4 space-y-2">
+            <div class="flex justify-center gap-4 text-lg">
+                <a href="#top" onclick="showToast('Đang kết nối tới Facebook của Lê Quang Vinh!')" class="w-9 h-9 rounded-full glass-panel flex items-center justify-center hover:text-cyan-400 hover:border-cyan-400/50 transition" aria-label="Facebook">
+                    <i class="fa-brands fa-facebook-f"></i>
+                </a>
+                <a href="#top" onclick="showToast('Đang kết nối tới TikTok Gaming của Vinh!')" class="w-9 h-9 rounded-full glass-panel flex items-center justify-center hover:text-pink-400 hover:border-pink-400/50 transition" aria-label="TikTok">
+                    <i class="fa-brands fa-tiktok"></i>
+                </a>
+                <a href="#top" onclick="copyGameTag()" class="w-9 h-9 rounded-full glass-panel flex items-center justify-center hover:text-purple-400 hover:border-purple-400/50 transition" aria-label="Discord">
+                    <i class="fa-brands fa-discord"></i>
+                </a>
+            </div>
+            <p>© 2026 Designed for <span class="text-white font-semibold">Lê Quang Vinh</span> • Born to Game & Chill</p>
+        </footer>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. HIỆU ỨNG ÂM THANH TƯƠNG TÁC (TONE.JS)
+        // ==========================================
+        let synth = null;
+        function playSfx(type) {
+            try {
+                if (!synth) {
+                    synth = new Tone.Synth().toDestination();
+                    synth.volume.value = -10;
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (type === 'correct') {
+                    synth.triggerAttackRelease("C5", "16n");
+                    setTimeout(() => synth.triggerAttackRelease("E5", "16n"), 90);
+                    setTimeout(() => synth.triggerAttackRelease("G5", "8n"), 180);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease("E3", "8n");
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease("A4", "32n");
+                }
+            } catch (e) {
+                // Bỏ qua nếu thiết bị chưa tương tác audio context
+            }
+        }
+
+        // ==========================================
+        // 2. THÔNG BÁO TOAST & TIỆN ÍCH
+        // ==========================================
+        let toastTimeout;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = msg;
+            box.classList.remove('translate-x-full', 'opacity-0');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('translate-x-full', 'opacity-0');
+            }, 2800);
+        }
+
+        function copyGameTag() {
+            const tempInput = document.createElement('input');
+            tempInput.value = 'VinhPro#0707';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            playSfx('click');
+            showToast('Đã sao chép ID Game: VinhPro#0707!');
+        }
+
+        // ==========================================
+        // 3. TRÌNH PHÁT NHẠC NỀN (MUSIC PLAYER)
+        // ==========================================
+        const bgAudio = document.getElementById('bg-audio');
+        const musicBtnLabel = document.getElementById('music-btn-label');
+        const musicIcon = document.getElementById('music-icon');
+        const musicBadge = document.getElementById('music-badge');
+        const musicStatusText = document.getElementById('music-status-text');
+        const visualizer = document.getElementById('music-visualizer');
+        let isMusicPlaying = false;
+
+        bgAudio.volume = 0.5;
+
+        function toggleMusic() {
+            if (!isMusicPlaying) {
+                bgAudio.play().then(() => {
+                    isMusicPlaying = true;
+                    musicBtnLabel.textContent = 'Tắt Nhạc';
+                    musicIcon.className = 'fa-solid fa-pause';
+                    musicBadge.textContent = 'Đang phát';
+                    musicBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+                    musicStatusText.textContent = 'Đang phát nhạc nền Gaming & Chill...';
+                    visualizer.classList.add('playing');
+                }).catch(() => {
+                    showToast('Không thể phát nhạc tự động, vui lòng nhấn lại!');
+                });
+            } else {
+                bgAudio.pause();
+                isMusicPlaying = false;
+                musicBtnLabel.textContent = 'Bật Nhạc';
+                musicIcon.className = 'fa-solid fa-play';
+                musicBadge.textContent = 'Tạm dừng';
+                musicBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
+                musicStatusText.textContent = 'Nhạc nền đang tạm dừng';
+                visualizer.classList.remove('playing');
+            }
+        }
+
+        function changeVolume(val) {
+            bgAudio.volume = val;
+        }
+
+        // ==========================================
+        // 4. MINI GAME TRẮC NGHIỆM (QUIZ GAME)
+        // ==========================================
+        const quizQuestions = [
+            {
+                question: "Câu 1: Ngày sinh của Lê Quang Vinh là ngày mấy tháng mấy?",
+                options: [
+                    { text: "A. 14/02", isCorrect: false },
+                    { text: "B. 07/07", isCorrect: true },
+                    { text: "C. 20/11", isCorrect: false },
+                    { text: "D. 02/09", isCorrect: false }
+                ],
+                correctFeedback: "Chính xác! 07/07 là ngày sinh nhật cực đẹp của Vinh 🎉",
+                wrongFeedback: "Tiếc quá! Đáp án chuẩn phải là 07/07 nhé!"
+            },
+            {
+                question: "Câu 2: Lê Quang Vinh có đẹp trai không?",
+                options: [
+                    { text: "A. Có", isCorrect: true },
+                    { text: "B. Có", isCorrect: true }
+                ],
+                correctFeedback: "Quá chuẩn luôn! Sự thật hiển nhiên không thể chối cãi 😎✨",
+                wrongFeedback: ""
+            },
+            {
+                question: "Câu 3: Sở thích lớn nhất của Lê Quang Vinh mỗi khi rảnh rỗi là gì?",
+                options: [
+                    { text: "A. Chơi game & leo rank cùng bạn bè", isCorrect: true },
+                    { text: "B. Ngồi đếm hạt mưa rơi", isCorrect: false },
+                    { text: "C. Ngủ quên ngày tháng", isCorrect: false },
+                    { text: "D. Đi câu cá ngoài đảo hoang", isCorrect: false }
+                ],
+                correctFeedback: "Đỉnh quá! Đúng chuẩn gamer chính hiệu rồi 🎮🔥",
+                wrongFeedback: "Chưa đúng rồi! Vinh mê chơi game nhất nhé 🎮"
+            }
+        ];
+
+        let currentIdx = 0;
+        let userScore = 0;
+        let isAnswering = false;
+
+        const quizBody = document.getElementById('quiz-body');
+        const quizResult = document.getElementById('quiz-result');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackText = document.getElementById('feedback-text');
+        const quizProgress = document.getElementById('quiz-progress');
+
+        function renderQuestion() {
+            isAnswering = false;
+            feedbackBox.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+
+            const currentQ = quizQuestions[currentIdx];
+            quizProgress.textContent = `${currentIdx + 1} / ${quizQuestions.length}`;
+            questionText.textContent = currentQ.question;
+
+            currentQ.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left px-4 py-3.5 rounded-xl bg-slate-800/75 hover:bg-slate-700/90 border border-slate-700 hover:border-cyan-400/60 text-slate-100 font-medium text-sm sm:text-base transition-all duration-200 flex items-center justify-between cursor-pointer active:scale-[0.98]';
+                btn.innerHTML = `<span>${opt.text}</span><i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>`;
+                btn.onclick = () => handleAnswer(btn, opt.isCorrect, currentQ);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(clickedBtn, isCorrect, qData) {
+            if (isAnswering) return;
+            isAnswering = true;
+
+            const allButtons = optionsContainer.querySelectorAll('button');
+            allButtons.forEach(b => b.disabled = true);
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-500/20', 'border-emerald-400/40', 'text-emerald-200', 'bg-rose-500/20', 'border-rose-400/40', 'text-rose-200');
+            feedbackBox.classList.add('border');
+
+            if (isCorrect) {
+                userScore++;
+                playSfx('correct');
+                clickedBtn.classList.remove('bg-slate-800/75', 'border-slate-700');
+                clickedBtn.classList.add('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-200');
+                clickedBtn.querySelector('i').className = 'fa-solid fa-circle-check text-emerald-400';
+
+                feedbackBox.classList.add('bg-emerald-500/20', 'border-emerald-400/40', 'text-emerald-200');
+                feedbackIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
+                feedbackText.textContent = qData.correctFeedback;
+            } else {
+                playSfx('wrong');
+                clickedBtn.classList.remove('bg-slate-800/75', 'border-slate-700');
+                clickedBtn.classList.add('bg-rose-500/25', 'border-rose-400', 'text-rose-200');
+                clickedBtn.querySelector('i').className = 'fa-solid fa-circle-xmark text-rose-400';
+
+                // Hiển thị đáp án đúng
+                qData.options.forEach((opt, i) => {
+                    if (opt.isCorrect) {
+                        allButtons[i].classList.remove('bg-slate-800/75', 'border-slate-700');
+                        allButtons[i].classList.add('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-200');
+                        allButtons[i].querySelector('i').className = 'fa-solid fa-circle-check text-emerald-400';
+                    }
+                });
+
+                feedbackBox.classList.add('bg-rose-500/20', 'border-rose-400/40', 'text-rose-200');
+                feedbackIcon.className = 'fa-solid fa-circle-exclamation text-rose-400 text-lg';
+                feedbackText.textContent = qData.wrongFeedback;
+            }
+
+            // Chuyển sang câu tiếp theo sau 1.6 giây
+            setTimeout(() => {
+                currentIdx++;
+                if (currentIdx < quizQuestions.length) {
+                    renderQuestion();
+                } else {
+                    showFinalResult();
+                }
+            }, 1600);
+        }
+
+        function showFinalResult() {
+            quizBody.classList.add('hidden');
+            quizResult.classList.remove('hidden');
+            quizProgress.textContent = 'Hoàn thành';
+
+            const scoreText = document.getElementById('result-score-text');
+            const commentText = document.getElementById('result-comment');
+
+            scoreText.textContent = `Điểm số của bạn: ${userScore} / ${quizQuestions.length} câu đúng`;
+
+            if (userScore === quizQuestions.length) {
+                commentText.textContent = 'Tuyệt vời! Bạn là "tri kỷ" đích thực của Lê Quang Vinh rồi. Vào game làm vài trận rank ngay thôi!';
+            } else if (userScore >= 2) {
+                commentText.textContent = 'Khá lắm! Bạn hiểu khá rõ về Vinh rồi đấy, chỉ thiếu một chút nữa là đạt điểm tuyệt đối!';
+            } else {
+                commentText.textContent = 'Có vẻ bạn mới ghé thăm trang của Vinh lần đầu! Hãy chơi lại hoặc kết bạn làm quen ngay nhé!';
+            }
+        }
+
+        function resetQuiz() {
+            playSfx('click');
+            currentIdx = 0;
+            userScore = 0;
+            quizResult.classList.add('hidden');
+            quizBody.classList.remove('hidden');
+            renderQuestion();
+        }
+
+        // Khởi tạo quiz khi tải trang
+        window.addEventListener('DOMContentLoaded', () => {
+            renderQuestion();
+        });
+    </script>
+</body>
+</html>
